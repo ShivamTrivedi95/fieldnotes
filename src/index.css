@@ -17,8 +17,8 @@
   --raised: #ffffff;
   --line: #dadee5;
   --fg: #1c2230;
-  --muted: #5d6676;
-  --faint: #8c94a3;
+  --muted: #4a5262;
+  --faint: #656d7d;
   --mark: #ffe270;
   --mark-fg: #1c2230;
   --mark-strong: #c99700;
@@ -32,12 +32,12 @@
   --raised: #272e39;
   --line: #333b48;
   --fg: #e6e8ec;
-  --muted: #9aa2b0;
-  --faint: #6c7585;
+  --muted: #a9b0bd;
+  --faint: #8e97a6;
   --mark: #f5d547;
   --mark-fg: #1b2029;
   --mark-strong: #f5d547;
-  --danger: #f2686d;
+  --danger: #ff7479;
   --redact: #0f1217;
 }
 
