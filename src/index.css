@@ -1,0 +1,226 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+  Fieldnotes palette: graphite paper and two inks.
+  The highlighter marks what you learned; the redaction bar hides what you can't share.
+*/
+:root,
+[data-theme='light'] {
+  --bg: #eef0f3;
+  --surface: #f7f8fa;
+  --raised: #ffffff;
+  --line: #dadee5;
+  --fg: #1c2230;
+  --muted: #5d6676;
+  --faint: #8c94a3;
+  --mark: #ffe270;
+  --mark-fg: #1c2230;
+  --mark-strong: #c99700;
+  --danger: #c8333a;
+  --redact: #1c2230;
+}
+
+[data-theme='dark'] {
+  --bg: #1b2029;
+  --surface: #20262f;
+  --raised: #272e39;
+  --line: #333b48;
+  --fg: #e6e8ec;
+  --muted: #9aa2b0;
+  --faint: #6c7585;
+  --mark: #f5d547;
+  --mark-fg: #1b2029;
+  --mark-strong: #f5d547;
+  --danger: #f2686d;
+  --redact: #0f1217;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-mark: var(--mark);
+  --color-mark-fg: var(--mark-fg);
+  --color-mark-strong: var(--mark-strong);
+  --color-danger: var(--danger);
+  --color-redact: var(--redact);
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--mark) 55%, transparent);
+  color: var(--fg);
+}
+
+/* One visible focus style everywhere keyboard users land. In the base layer, so inline
+   editor fields can opt out with outline-none and show only the caret. */
+@layer base {
+  :focus-visible,
+  [data-focus-visible] {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+textarea {
+  field-sizing: content;
+  resize: none;
+}
+
+/* The highlighter: the one bold mark in the interface, reserved for rules. */
+.mark {
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-size: 100% 78%;
+  background-position: 0 70%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--mark-fg);
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
+}
+
+.mark-sweep {
+  animation: sweep 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 78%;
+  }
+}
+
+/* The redaction bar: private words in share previews. */
+.redacted {
+  background: var(--redact);
+  color: transparent;
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  outline: 1px solid var(--danger);
+  outline-offset: 1px;
+}
+
+/* React Aria dialog motion: answers the action of opening and closing. */
+.overlay[data-entering] {
+  animation: fade 140ms ease-out;
+}
+.overlay[data-exiting] {
+  animation: fade 110ms ease-in reverse;
+}
+.modal[data-entering] {
+  animation: pop 170ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.modal[data-exiting] {
+  animation: pop 110ms ease-in reverse;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-sweep,
+  .overlay[data-entering],
+  .overlay[data-exiting],
+  .modal[data-entering],
+  .modal[data-exiting] {
+    animation: none;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* Side drawer for the navigation on phones and tablets. */
+.drawer[data-entering] {
+  animation: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.drawer[data-exiting] {
+  animation: slide-in 160ms ease-in reverse;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* Dialogs become bottom sheets on phones. */
+@media (max-width: 639px) {
+  .modal[data-entering] {
+    animation: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .modal[data-exiting] {
+    animation: sheet-up 160ms ease-in reverse;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[data-entering],
+  .drawer[data-exiting],
+  .modal[data-entering],
+  .modal[data-exiting] {
+    animation: fade 120ms ease-out;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Touch screens: no keyboard hints, and no zoom-on-focus in iOS Safari (it zooms any field under 16px). */
+@media (pointer: coarse) {
+  .kbd-hint {
+    display: none;
+  }
+  .touch-16 {
+    font-size: 16px;
+  }
+}
