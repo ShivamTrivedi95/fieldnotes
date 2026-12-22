@@ -22,6 +22,8 @@ It opens with a few made-up lessons, so you can try everything straight away. Ev
 
 ![Sharing a lesson: the private word “Acme” is blacked out in the preview](docs/share.png)
 
+![The handbook in the light theme: every rule, grouped by tag](docs/handbook.png)
+
 <p align="center">
   <img src="docs/phone.png" width="300" alt="The same lesson on a phone">
 </p>
