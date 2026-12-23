@@ -137,7 +137,13 @@ export function LessonEditor({
             Share
             <Kbd className="ml-0.5">S</Kbd>
           </Button>
-          <IconBtn label="Delete lesson" onPress={onDelete} className="data-[hovered]:text-danger">
+          <IconBtn
+            label="Delete lesson"
+            onPress={() => {
+              flush() // so Undo brings back the last words too
+              onDelete()
+            }}
+            className="data-[hovered]:text-danger">
             <TrashIcon />
           </IconBtn>
         </div>
@@ -254,6 +260,8 @@ export function LessonEditor({
                             }
                             blurOnEscape(e)
                           }}
+                          // Without this, the first letter would turn the field into the highlighted rule mid-word.
+                          onFocus={() => isRule && setEditingRule(true)}
                           onBlur={() => {
                             if (isRule) {
                               setEditingRule(false)

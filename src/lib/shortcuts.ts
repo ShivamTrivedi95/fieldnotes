@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { modKey } from './format'
 
-/** The single source of truth for shortcuts: the help sheet renders from this list. */
+/** What the help sheet shows. The keys themselves are handled in App.tsx, so change both together. */
 export const SHORTCUTS = [
   { keys: [modKey, 'K'], label: 'Open the command menu', group: 'General' },
   { keys: ['C'], label: 'New lesson', group: 'General' },

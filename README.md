@@ -1,4 +1,6 @@
-# Fieldnotes
+<a href="https://shivamtrivedi95.github.io/fieldnotes/"><img src="docs/banner.png" alt="Fieldnotes, a journal that turns fixed bugs into lessons you can share" width="100%"></a>
+
+# <img src="public/favicon.svg" alt="" width="28" height="28"> Fieldnotes
 
 **Turn the bugs you fix into lessons you can share, without leaking what you can't.**
 
@@ -44,7 +46,7 @@ you type ─▶ draft in React ─ 300 ms ─▶ IndexedDB (Dexie) ─ live quer
 
 - **One pattern finds every private word.** All your words go into one regular expression, longest first, so "Acme Cloud" wins over "Acme". It ignores case, and it only matches whole words in any script, so "Acme" doesn't fire inside "Acmeville". A redacted copy swaps each letter for a block, so the shape of the sentence survives. See `src/lib/redact.ts`.
 - **Saving never drops a keystroke.** The editor keeps its own draft and writes it 300 ms after you stop typing. It also writes straight away when you switch lessons or close the tab. See `src/components/LessonEditor.tsx`.
-- **One list for shortcuts.** The same list drives the key handler and the help sheet, so they can't disagree. Single-key shortcuts stay quiet while you type, while a dialog is open or while a modifier key is held. See `src/lib/shortcuts.ts`.
+- **Shortcuts that know when to stay quiet.** Single-key shortcuts do nothing while you type, while a dialog is open or while a modifier key is held. The help sheet has its own list, so a new shortcut has to be added in both places. See `src/lib/shortcuts.ts` and `src/App.tsx`.
 - **Hash routes and a relative base.** Links look like `#/lessons/…`, and the build doesn't care which folder it is served from, so it works on GitHub Pages without a 404 trick. See `src/lib/route.ts`.
 - **No flash of the wrong theme.** A tiny script in `index.html` picks light or dark before the first paint. Choosing "System" follows your device as it changes.
 - **Colours that pass.** The quietest text, like dates and counts, is checked against every background it sits on and is at least 4.5 : 1 in both themes.
@@ -60,12 +62,22 @@ you type ─▶ draft in React ─ 300 ms ─▶ IndexedDB (Dexie) ─ live quer
 
 React 19, TypeScript, Vite, Tailwind CSS v4, React Aria Components, Motion, Dexie for IndexedDB, and IBM Plex Sans and Mono.
 
+## Built with AI
+
+**AI writes fast. I think first, check everything, and own the result.**
+
+I use AI extensively, and I'm responsible for everything here. I decide what to build, review the code, check the architecture and what the tests cover, then use it myself, because passing tests don't tell you how something feels.
+
+To check it yourself: 20 unit tests and 10 browser tests. They cover the private-word check first, because that's the promise that matters most here.
+
 ## Run it
 
 ```bash
 npm install
 npm run dev
-npm run build    # static site in dist/
+npm run build      # static site in dist/
+npm test           # unit tests
+npm run build && npm run test:e2e
 ```
 
 Pushing to `main` deploys to GitHub Pages (Settings → Pages → Source: **GitHub Actions**).
