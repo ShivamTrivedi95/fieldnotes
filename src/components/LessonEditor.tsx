@@ -3,6 +3,7 @@ import { Button, Input, Label, Tag, TagGroup, TagList, TextArea, TextField } fro
 import { updateLesson } from '../db'
 import { cn, relativeTime } from '../lib/format'
 import { findPrivateWords } from '../lib/redact'
+import { isShortcut, keysOf } from '../lib/shortcuts'
 import { PARTS, filledParts, type Lesson, type PartKey } from '../types'
 import { BackIcon, CloseIcon, CodeIcon, ShareIcon, TrashIcon } from './icons'
 import { IconBtn, Kbd, Trail } from './ui'
@@ -10,9 +11,9 @@ import { IconBtn, Kbd, Trail } from './ui'
 const EDITABLE = ['title', 'symptom', 'assumption', 'cause', 'fix', 'rule', 'code', 'tags'] as const
 const SAVE_DELAY = 300
 
-/** Escape leaves the field, so single-key shortcuts work again. */
+/** Leaves the field, so single-key shortcuts work again. */
 function blurOnEscape(e: KeyboardEvent<HTMLElement>) {
-  if (e.key === 'Escape') {
+  if (isShortcut('stop', e)) {
     e.preventDefault()
     e.currentTarget.blur()
   }
@@ -135,7 +136,7 @@ export function LessonEditor({
           >
             <ShareIcon />
             Share
-            <Kbd className="ml-0.5">S</Kbd>
+            <Kbd className="ml-0.5">{keysOf('share')}</Kbd>
           </Button>
           <IconBtn
             label="Delete lesson"

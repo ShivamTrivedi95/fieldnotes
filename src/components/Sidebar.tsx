@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Button } from 'react-aria-components'
-import { cn, modKey } from '../lib/format'
+import { cn } from '../lib/format'
 import { navigate, type Route } from '../lib/route'
+import { keysOf } from '../lib/shortcuts'
 import type { Lesson } from '../types'
 import { GearIcon, HandbookIcon, KeyboardIcon, LessonsIcon, Logo, LockIcon, PlusIcon, SearchIcon, TagIcon } from './icons'
 import { Kbd, Keys } from './ui'
@@ -73,7 +74,7 @@ export function Sidebar({
         >
           <PlusIcon />
           <span className="flex-1 text-left">New lesson</span>
-          <Kbd className="border-mark-fg/20 bg-mark-fg/10 text-mark-fg/70">C</Kbd>
+          <Kbd className="border-mark-fg/20 bg-mark-fg/10 text-mark-fg/70">{keysOf('new')}</Kbd>
         </Button>
         <Button
           onPress={onOpenPalette}
@@ -81,7 +82,7 @@ export function Sidebar({
         >
           <SearchIcon />
           <span className="flex-1 truncate text-left">Search…</span>
-          <Keys keys={[modKey, 'K']} />
+          <Keys keys={keysOf('menu')} />
         </Button>
       </div>
 
@@ -121,7 +122,7 @@ export function Sidebar({
       )}
 
       <div className="mt-auto flex flex-col gap-0.5">
-        <NavItem icon={<KeyboardIcon />} label="Keyboard shortcuts" onPress={onOpenShortcuts} hint={<Kbd>?</Kbd>} />
+        <NavItem icon={<KeyboardIcon />} label="Keyboard shortcuts" onPress={onOpenShortcuts} hint={<Kbd>{keysOf('help')}</Kbd>} />
         <NavItem icon={<GearIcon />} label="Settings" onPress={onOpenSettings} />
         <p className="mt-2 flex items-center gap-1.5 px-2 text-[12px] text-faint">
           <LockIcon size={13} />

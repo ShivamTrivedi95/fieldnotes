@@ -10,7 +10,7 @@ You fix a hard bug at work and learn something worth telling people. But the sto
 
 ![A finished lesson: five parts from symptom to rule, with the rule highlighted](docs/lesson.png)
 
-It opens with a few made-up lessons, so you can try everything straight away. Everything stays in your browser. There is no account, no server and no tracking.
+It opens on a finished, made-up lesson with a few more beside it, so you can try everything straight away. Everything stays in your browser. There is no account, no server and no tracking.
 
 ## What it does
 
@@ -46,7 +46,7 @@ you type ─▶ draft in React ─ 300 ms ─▶ IndexedDB (Dexie) ─ live quer
 
 - **One pattern finds every private word.** All your words go into one regular expression, longest first, so "Acme Cloud" wins over "Acme". It ignores case, and it only matches whole words in any script, so "Acme" doesn't fire inside "Acmeville". A redacted copy swaps each letter for a block, so the shape of the sentence survives. See `src/lib/redact.ts`.
 - **Saving never drops a keystroke.** The editor keeps its own draft and writes it 300 ms after you stop typing. It also writes straight away when you switch lessons or close the tab. See `src/components/LessonEditor.tsx`.
-- **Shortcuts that know when to stay quiet.** Single-key shortcuts do nothing while you type, while a dialog is open or while a modifier key is held. The help sheet has its own list, so a new shortcut has to be added in both places. See `src/lib/shortcuts.ts` and `src/App.tsx`.
+- **Shortcuts that know when to stay quiet.** Single-key shortcuts do nothing while you type, while a dialog is open or while a modifier key is held. The key handler, the help sheet and the hints on buttons read one list, and the build fails if a shortcut in it has no action. See `src/lib/shortcuts.ts`.
 - **Hash routes and a relative base.** Links look like `#/lessons/…`, and the build doesn't care which folder it is served from, so it works on GitHub Pages without a 404 trick. See `src/lib/route.ts`.
 - **No flash of the wrong theme.** A tiny script in `index.html` picks light or dark before the first paint. Choosing "System" follows your device as it changes.
 - **Colours that pass.** The quietest text, like dates and counts, is checked against every background it sits on and is at least 4.5 : 1 in both themes.
@@ -68,7 +68,7 @@ React 19, TypeScript, Vite, Tailwind CSS v4, React Aria Components, Motion, Dexi
 
 I use AI extensively, and I'm responsible for everything here. I decide what to build, review the code, check the architecture and what the tests cover, then use it myself, because passing tests don't tell you how something feels.
 
-To check it yourself: 20 unit tests and 10 browser tests. They cover the private-word check first, because that's the promise that matters most here.
+To check it yourself: 21 unit tests and 12 browser tests. They cover the private-word check first, because that's the promise that matters most here.
 
 ## Run it
 

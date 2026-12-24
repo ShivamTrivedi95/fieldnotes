@@ -1,4 +1,4 @@
-import { SHORTCUTS } from '../lib/shortcuts'
+import { keysOf, SHORTCUTS } from '../lib/shortcuts'
 import { AppDialog, Keys } from './ui'
 
 export function ShortcutsDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
@@ -17,9 +17,9 @@ export function ShortcutsDialog({ isOpen, onOpenChange }: { isOpen: boolean; onO
             <h3 className="mb-1.5 text-[12px] font-medium text-faint">{group}</h3>
             <ul>
               {SHORTCUTS.filter((s) => s.group === group).map((s) => (
-                <li key={s.label} className="flex h-8 items-center justify-between text-[13.5px]">
+                <li key={s.id} className="flex h-8 items-center justify-between text-[13.5px]">
                   {s.label}
-                  <Keys always keys={s.keys.length === 2 && s.keys[0] === 'G' ? [s.keys[0], 'then', s.keys[1]] : s.keys} />
+                  <Keys always keys={s.on[0].includes(' ') ? keysOf(s.id).flatMap((k, i) => (i ? ['then', k] : [k])) : keysOf(s.id)} />
                 </li>
               ))}
             </ul>

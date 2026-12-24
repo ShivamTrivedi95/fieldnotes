@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import { CommandPalette, type Command } from './components/CommandPalette'
 import { Handbook } from './components/Handbook'
@@ -10,15 +10,15 @@ import { ShareDialog } from './components/ShareDialog'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { Sidebar } from './components/Sidebar'
 import { Toasts } from './components/Toasts'
-import { IconBtn, Kbd } from './components/ui'
+import { IconBtn, Kbd, Keys } from './components/ui'
 import { createLesson, db, deleteLesson, restoreLesson, useLessons, useSetting } from './db'
-import { modKey } from './lib/format'
+import { useMediaQuery } from './lib/media'
 import { navigate, useRoute, type Route } from './lib/route'
 import { matchesLesson } from './lib/search'
-import { useHotkeys } from './lib/shortcuts'
+import { keysOf, useHotkeys } from './lib/shortcuts'
 import { toggleTheme } from './lib/theme'
 import { showToast } from './lib/toast'
-import { isBlank } from './types'
+import { isBlank, lessonToOpen } from './types'
 
 type DialogName = 'palette' | 'share' | 'settings' | 'shortcuts' | null
 
@@ -60,6 +60,19 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allLessons, route.id, selected])
 
+  // Beside the list there's always a lesson to read. On a phone the list comes first, so nothing opens by itself.
+  // In a layout effect, so the empty side never shows in between.
+  const sideBySide = useMediaQuery('(min-width: 768px)')
+  const lastId = useRef<string | undefined>(undefined)
+  useLayoutEffect(() => {
+    if (route.id) lastId.current = route.id
+    else if (sideBySide && route.view !== 'handbook') {
+      const lesson = lessonToOpen(visible, lastId.current)
+      if (lesson) navigate(listRoute(lesson.id), { replace: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.view, route.tag, route.id, sideBySide, visible])
+
   const newLesson = useCallback(async () => {
     setQuery('')
     const lesson = await createLesson(route.view === 'tag' && route.tag ? { tags: [route.tag] } : {})
@@ -92,42 +105,40 @@ export default function App() {
   const openDialog = (name: DialogName) => () => setDialog(name)
 
   useHotkeys({
-    'mod+k': () => setDialog((d) => (d === 'palette' ? null : 'palette')),
-    c: () => void newLesson(),
-    '/': () => {
+    menu: () => setDialog((d) => (d === 'palette' ? null : 'palette')),
+    new: () => void newLesson(),
+    search: () => {
       if (route.view === 'handbook') navigate({ view: 'lessons' })
       requestAnimationFrame(() => searchRef.current?.focus())
     },
-    '?': openDialog('shortcuts'),
-    j: () => move(1),
-    k: () => move(-1),
-    ArrowDown: () => move(1),
-    ArrowUp: () => move(-1),
+    help: openDialog('shortcuts'),
+    next: () => move(1),
+    previous: () => move(-1),
     // Only when nothing has focus: Enter inside a field or on a button means something else.
-    Enter: (e) => {
+    edit: (e) => {
       if (selected && e.target === document.body) window.dispatchEvent(new Event('fieldnotes:focus-editor'))
     },
-    s: () => selected && setDialog('share'),
-    Escape: () => {
-      if (route.id && window.matchMedia('(max-width: 767px)').matches) navigate(listRoute())
+    share: () => selected && setDialog('share'),
+    back: () => {
+      if (route.id && !sideBySide) navigate(listRoute())
     },
-    'g l': () => navigate({ view: 'lessons' }),
-    'g h': () => navigate({ view: 'handbook' }),
+    lessons: () => navigate({ view: 'lessons' }),
+    handbook: () => navigate({ view: 'handbook' }),
   })
 
   const commands: Command[] = [
-    { id: 'new', label: 'New lesson', icon: <PlusIcon />, keys: ['C'], run: () => void newLesson() },
+    { id: 'new', label: 'New lesson', icon: <PlusIcon />, keys: keysOf('new'), run: () => void newLesson() },
     ...(selected
       ? [
-          { id: 'share', label: 'Share this lesson', icon: <ShareIcon />, keys: ['S'] as const, run: () => setDialog('share') },
+          { id: 'share', label: 'Share this lesson', icon: <ShareIcon />, keys: keysOf('share'), run: () => setDialog('share') },
           { id: 'delete', label: 'Delete this lesson', icon: <TrashIcon />, run: () => void remove(selected.id) },
         ]
       : []),
-    { id: 'lessons', label: 'Go to lessons', icon: <LessonsIcon />, keys: ['G', 'L'], run: () => navigate({ view: 'lessons' }) },
-    { id: 'handbook', label: 'Go to handbook', icon: <HandbookIcon />, keys: ['G', 'H'], run: () => navigate({ view: 'handbook' }) },
+    { id: 'lessons', label: 'Go to lessons', icon: <LessonsIcon />, keys: keysOf('lessons'), run: () => navigate({ view: 'lessons' }) },
+    { id: 'handbook', label: 'Go to handbook', icon: <HandbookIcon />, keys: keysOf('handbook'), run: () => navigate({ view: 'handbook' }) },
     { id: 'theme', label: 'Switch light or dark theme', icon: <span className="block size-4 rounded-full border-[1.5px] border-current [background:linear-gradient(90deg,currentColor_50%,transparent_50%)]" />, run: toggleTheme },
     { id: 'private', label: 'Edit private words', icon: <GearIcon />, run: () => setDialog('settings') },
-    { id: 'shortcuts', label: 'Keyboard shortcuts', icon: <KeyboardIcon />, keys: ['?'], run: () => setDialog('shortcuts') },
+    { id: 'shortcuts', label: 'Keyboard shortcuts', icon: <KeyboardIcon />, keys: keysOf('help'), run: () => setDialog('shortcuts') },
   ]
 
   // Navigating anywhere closes the drawer (adjusted during render, not in an effect).
@@ -229,7 +240,7 @@ export default function App() {
                 onDelete={() => void remove(selected.id)}
                 onBack={() => navigate(listRoute())}
               />
-            ) : (
+            ) : allLessons && (
               <EmptyDetail hasLessons={visible.length > 0} onNew={() => void newLesson()} />
             )}
           </main>
@@ -273,16 +284,14 @@ function EmptyDetail({ hasLessons, onNew }: { hasLessons: boolean; onNew: () => 
       <div className="flex items-center gap-4 text-[12.5px] text-faint">
         {hasLessons && (
           <span className="flex items-center gap-1.5">
-            <Kbd>J</Kbd>
-            <Kbd>K</Kbd> to move
+            <Keys keys={[...keysOf('next'), ...keysOf('previous')]} /> to move
           </span>
         )}
         <Button onPress={onNew} className="flex cursor-default items-center gap-1.5 rounded outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-fg data-[hovered]:text-fg">
-          <Kbd>C</Kbd> new lesson
+          <Kbd>{keysOf('new')}</Kbd> new lesson
         </Button>
         <span className="flex items-center gap-1.5">
-          <Kbd>{modKey}</Kbd>
-          <Kbd>K</Kbd> commands
+          <Keys keys={keysOf('menu')} /> commands
         </span>
       </div>
     </div>

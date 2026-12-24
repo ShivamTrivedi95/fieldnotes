@@ -27,6 +27,16 @@ export function filledParts(lesson: Lesson): boolean[] {
   return PARTS.map((p) => lesson[p.key].trim().length > 0)
 }
 
+export function isFinished(lesson: Lesson): boolean {
+  return filledParts(lesson).every(Boolean)
+}
+
+/** What to show when nothing is picked: the lesson you had open, or else the newest finished one. */
+export function lessonToOpen(lessons: Lesson[], lastId?: string): Lesson | undefined {
+  const written = lessons.filter((l) => !isBlank(l))
+  return written.find((l) => l.id === lastId) ?? written.find(isFinished) ?? written[0]
+}
+
 export function isBlank(lesson: Lesson): boolean {
   return (
     !lesson.title.trim() &&

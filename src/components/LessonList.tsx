@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Input, SearchField } from 'react-aria-components'
 import { cn, relativeTime } from '../lib/format'
+import { keysOf } from '../lib/shortcuts'
 import { filledParts, type Lesson } from '../types'
 import { SearchIcon } from './icons'
 import { Kbd, Trail } from './ui'
@@ -56,7 +57,7 @@ export function LessonList({
             }}
             className="touch-16 h-8 w-full rounded-md border border-line bg-surface pr-8 pl-8 text-[13px] pointer-coarse:h-10 outline-none placeholder:text-faint focus:border-muted [&::-webkit-search-cancel-button]:hidden"
           />
-          {!query && <Kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">/</Kbd>}
+          {!query && <Kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">{keysOf('search')}</Kbd>}
         </SearchField>
       </header>
 
@@ -68,7 +69,7 @@ export function LessonList({
             <>
               <p>No lessons here yet. Write down the last bug you fixed: what happened, and what you learned.</p>
               <button onClick={onNew} className="font-medium text-fg underline decoration-line underline-offset-4 hover:decoration-fg">
-                Write a lesson <Kbd className="ml-1">C</Kbd>
+                Write a lesson <Kbd className="ml-1">{keysOf('new')}</Kbd>
               </button>
             </>
           )}

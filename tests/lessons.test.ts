@@ -3,7 +3,7 @@ import { redact } from '../src/lib/redact'
 import { parseRoute, routeToHash } from '../src/lib/route'
 import { fuzzyScore, matchesLesson } from '../src/lib/search'
 import { buildShare, SHARE_FORMATS, threadPostLengths } from '../src/lib/share'
-import { filledParts, isBlank, type Lesson } from '../src/types'
+import { filledParts, isBlank, lessonToOpen, type Lesson } from '../src/types'
 
 const empty: Lesson = { id: 'a', title: '', symptom: '', assumption: '', cause: '', fix: '', rule: '', code: '', tags: [], createdAt: 0, updatedAt: 0 }
 const full: Lesson = {
@@ -45,6 +45,16 @@ describe('lessons', () => {
   it('calls a lesson blank only when every field is', () => {
     expect(isBlank({ ...empty, title: '  ' })).toBe(true)
     for (const part of [{ rule: 'x' }, { code: 'x' }, { tags: ['x'] }]) expect(isBlank({ ...empty, ...part })).toBe(false)
+  })
+
+  it('opens the lesson you had open, then the newest finished one, and never a blank one', () => {
+    const blank = { ...empty, id: 'blank' }
+    const half = { ...empty, id: 'half', symptom: 'x' }
+    const done = { ...full, id: 'done' }
+    expect(lessonToOpen([blank, half, done])?.id).toBe('done')
+    expect(lessonToOpen([blank, half, done], 'half')?.id).toBe('half')
+    expect(lessonToOpen([blank, half], 'blank')?.id).toBe('half')
+    expect(lessonToOpen([blank])).toBeUndefined()
   })
 
   it('finds a lesson when every word appears somewhere in it', () => {

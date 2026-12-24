@@ -100,7 +100,34 @@ test('shortcuts stay quiet while you type', async ({ page }) => {
   await expect(page.getByRole('option')).toHaveCount(before + 1)
 })
 
-// The help sheet and the key handler are separate lists, so this checks that they agree.
+test('opens on a finished lesson, and keeps your place when you come back to the list', async ({ page }) => {
+  const selected = page.getByRole('option', { selected: true })
+  await expect(selected).toHaveCount(1)
+  for (const part of ['What happened', 'Why it looked right', 'Root cause', 'Fix']) await expect(page.getByRole('textbox', { name: part })).not.toHaveValue('')
+  // Nothing is focused, so the keys work straight away.
+  await page.keyboard.press('j')
+  await expect(page.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
+  for (const go of ['h', 'l', 'l']) {
+    await page.keyboard.press('g')
+    await page.keyboard.press(go)
+  }
+  await expect(page.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
+})
+
+test('on a phone the list comes first, and Escape goes back to it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('about:blank')
+  await page.goto('/')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await expect(title(page)).toHaveCount(0)
+  await page.getByRole('option').first().click()
+  await expect(title(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await expect(title(page)).toHaveCount(0)
+})
+
+// They share one list, so they can't disagree about which keys exist. This checks that each key does what its label says.
 test('every shortcut in the help sheet does something', async ({ page }) => {
   const outcome: Record<string, () => Promise<unknown>> = {
     'Open the command menu': () => expect(page.getByPlaceholder('Type a command, or search your lessons')).toBeVisible(),
@@ -111,6 +138,7 @@ test('every shortcut in the help sheet does something', async ({ page }) => {
     'Previous lesson': () => expect(page.getByRole('option').nth(0)).toHaveAttribute('aria-selected', 'true'),
     'Edit the selected lesson': () => expect(title(page)).toBeFocused(),
     'Stop editing': () => expect(title(page)).not.toBeFocused(),
+    'Back to the list, in a narrow window': () => expect(title(page)).toHaveCount(0),
     'Share the selected lesson': () => expect(page.getByRole('dialog', { name: 'Share lesson' })).toBeVisible(),
     'Go to lessons': () => expect(page).toHaveURL(/#\/lessons/),
     'Go to handbook': () => expect(page).toHaveURL(/#\/handbook$/),
@@ -120,6 +148,7 @@ test('every shortcut in the help sheet does something', async ({ page }) => {
   const shown = [...new Set(rows)].map((r) => r.split('\n').map((x) => x.trim()).filter(Boolean))
   expect(shown.map(([label]) => label).sort()).toEqual(Object.keys(outcome).sort())
   for (const [label, ...keys] of shown) {
+    await page.setViewportSize({ width: label.endsWith('narrow window') ? 700 : 1280, height: 800 })
     await page.goto('about:blank')
     await page.goto('/')
     await page.getByRole('option').nth(1).click()
