@@ -88,6 +88,11 @@ export const KeyboardIcon = (p: IconProps) => (
     <path d="M4.5 6.75h.01M7 6.75h.01M9.5 6.75h.01M12 6.75h.01M5 9.5h6" />
   </Icon>
 )
+export const HistoryIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M2.25 8A5.75 5.75 0 1 0 4 3.900M2.250 2.750V5.250h2.500M8 5v3.250l2.250 1.250" />
+  </Icon>
+)
 export const CodeIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5" />

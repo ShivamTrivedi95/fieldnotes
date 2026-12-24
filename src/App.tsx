@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Button, Dialog, Modal, ModalOverlay } from 'react-aria-components'
 import { CommandPalette, type Command } from './components/CommandPalette'
 import { Handbook } from './components/Handbook'
-import { HandbookIcon, KeyboardIcon, LessonsIcon, Logo, MenuIcon, PlusIcon, SearchIcon, ShareIcon, TrashIcon, GearIcon } from './components/icons'
+import { HandbookIcon, HistoryIcon, KeyboardIcon, LessonsIcon, Logo, MenuIcon, PlusIcon, SearchIcon, ShareIcon, TrashIcon, GearIcon } from './components/icons'
 import { LessonEditor } from './components/LessonEditor'
 import { LessonList } from './components/LessonList'
 import { SettingsDialog } from './components/SettingsDialog'
@@ -10,6 +10,7 @@ import { ShareDialog } from './components/ShareDialog'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { Sidebar } from './components/Sidebar'
 import { Toasts } from './components/Toasts'
+import { VersionsDialog } from './components/VersionsDialog'
 import { IconBtn, Kbd, Keys } from './components/ui'
 import { createLesson, db, deleteLesson, restoreLesson, useLessons, useSetting } from './db'
 import { useMediaQuery } from './lib/media'
@@ -20,7 +21,7 @@ import { toggleTheme } from './lib/theme'
 import { showToast } from './lib/toast'
 import { isBlank, lessonToOpen } from './types'
 
-type DialogName = 'palette' | 'share' | 'settings' | 'shortcuts' | null
+type DialogName = 'palette' | 'share' | 'settings' | 'shortcuts' | 'versions' | null
 
 export default function App() {
   const route = useRoute()
@@ -139,6 +140,7 @@ export default function App() {
     { id: 'theme', label: 'Switch light or dark theme', icon: <span className="block size-4 rounded-full border-[1.5px] border-current [background:linear-gradient(90deg,currentColor_50%,transparent_50%)]" />, run: toggleTheme },
     { id: 'private', label: 'Edit private words', icon: <GearIcon />, run: () => setDialog('settings') },
     { id: 'shortcuts', label: 'Keyboard shortcuts', icon: <KeyboardIcon />, keys: keysOf('help'), run: () => setDialog('shortcuts') },
+    { id: 'versions', label: 'Version history', icon: <HistoryIcon />, run: () => setDialog('versions') },
   ]
 
   // Navigating anywhere closes the drawer (adjusted during render, not in an effect).
@@ -166,6 +168,7 @@ export default function App() {
         onOpenPalette={then(openDialog('palette'))}
         onOpenSettings={then(openDialog('settings'))}
         onOpenShortcuts={then(openDialog('shortcuts'))}
+        onOpenVersions={then(openDialog('versions'))}
       />
     )
   }
@@ -268,6 +271,7 @@ export default function App() {
         privateWords={privateWords}
       />
       <ShortcutsDialog isOpen={dialog === 'shortcuts'} onOpenChange={(open) => setDialog(open ? 'shortcuts' : null)} />
+      <VersionsDialog isOpen={dialog === 'versions'} onOpenChange={(open) => setDialog(open ? 'versions' : null)} />
       <Toasts />
     </div>
   )

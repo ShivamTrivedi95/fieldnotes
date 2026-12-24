@@ -32,7 +32,7 @@ It opens on a finished, made-up lesson with a few more beside it, so you can try
 
 ## Measured
 
-- **JavaScript:** 208 KB gzipped, plus 8 KB of CSS. Most of it is React, React Aria and Motion.
+- **JavaScript:** 210 KB gzipped, plus 8 KB of CSS. Most of it is React, React Aria and Motion.
 - **Accessibility:** axe finds no problems on the lesson, share dialog and handbook, in light and dark, or on a phone. It reports one finding in the command menu. Its list scrolls, but you can't Tab into it, because focus stays in the search field while the arrow keys move through the items and scroll them into view. That is the usual pattern for a search menu, so I've left it.
 - **Layout:** checked at 18 screen sizes, from a 320 px phone to a 3840 px 4K screen, with nothing spilling off the edge. Windows display scaling only changes the width a page gets, so these widths also cover 1080p, 1440p and 4K screens at 100% to 200%.
 
@@ -62,13 +62,23 @@ you type ─▶ draft in React ─ 300 ms ─▶ IndexedDB (Dexie) ─ live quer
 
 React 19, TypeScript, Vite, Tailwind CSS v4, React Aria Components, Motion, Dexie for IndexedDB, and IBM Plex Sans and Mono.
 
+## Versions
+
+| | | What changed |
+|---|---|---|
+| 1.1.0 | 24 Dec 2026 | Opens on a finished lesson and keeps your place. One list for every shortcut. A version history in the app |
+| 1.0.1 | 23 Dec 2026 | Two fixes in the editor: a rule no longer stops after its first letter, and Undo brings back the last words |
+| 1.0.0 | 22 Dec 2026 | Lessons in five parts, the handbook, private words blacked out, everything by keyboard |
+
+Press "What's new" in the sidebar to read the full list in the app. I numbered 1.0.1 afterwards, from the commit history.
+
 ## Built with AI
 
 **AI writes fast. I think first, check everything, and own the result.**
 
 I use AI extensively, and I'm responsible for everything here. I decide what to build, review the code, check the architecture and what the tests cover, then use it myself, because passing tests don't tell you how something feels.
 
-To check it yourself: 21 unit tests and 12 browser tests. They cover the private-word check first, because that's the promise that matters most here.
+To check it yourself: 23 unit tests and 14 browser tests. They cover the private-word check first, because that's the promise that matters most here.
 
 ## Run it
 

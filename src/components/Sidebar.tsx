@@ -4,7 +4,8 @@ import { cn } from '../lib/format'
 import { navigate, type Route } from '../lib/route'
 import { keysOf } from '../lib/shortcuts'
 import type { Lesson } from '../types'
-import { GearIcon, HandbookIcon, KeyboardIcon, LessonsIcon, Logo, LockIcon, PlusIcon, SearchIcon, TagIcon } from './icons'
+import { VERSION } from '../versions'
+import { GearIcon, HandbookIcon, HistoryIcon, KeyboardIcon, LessonsIcon, Logo, LockIcon, PlusIcon, SearchIcon, TagIcon } from './icons'
 import { Kbd, Keys } from './ui'
 
 function NavItem({
@@ -47,6 +48,7 @@ export function Sidebar({
   onOpenPalette,
   onOpenSettings,
   onOpenShortcuts,
+  onOpenVersions,
 }: {
   route: Route
   lessons: Lesson[]
@@ -54,6 +56,7 @@ export function Sidebar({
   onOpenPalette: () => void
   onOpenSettings: () => void
   onOpenShortcuts: () => void
+  onOpenVersions: () => void
 }) {
   const ruleCount = lessons.filter((l) => l.rule.trim()).length
   const tagCounts = new Map<string, number>()
@@ -124,6 +127,7 @@ export function Sidebar({
       <div className="mt-auto flex flex-col gap-0.5">
         <NavItem icon={<KeyboardIcon />} label="Keyboard shortcuts" onPress={onOpenShortcuts} hint={<Kbd>{keysOf('help')}</Kbd>} />
         <NavItem icon={<GearIcon />} label="Settings" onPress={onOpenSettings} />
+        <NavItem icon={<HistoryIcon />} label="What’s new" onPress={onOpenVersions} hint={<span className="text-[12px] text-faint tabular-nums">{VERSION}</span>} />
         <p className="mt-2 flex items-center gap-1.5 px-2 text-[12px] text-faint">
           <LockIcon size={13} />
           Stored only in this browser
